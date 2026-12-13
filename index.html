@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CCQ | What if every conversation made care better?</title>
     <meta name="theme-color" content="#F7F6F1">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='3' width='7' height='7' fill='%23141414'/><rect x='14' y='3' width='7' height='7' fill='none' stroke='%23141414' stroke-width='2'/><rect x='14' y='14' width='7' height='7' fill='%23003F82'/></svg>">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <style>
         @font-face {
             font-family: "Tiempos Text";
@@ -281,18 +281,31 @@
             text-transform: uppercase;
         }
         .gap-deck {
+            --kicker-top: 132px;
             position: relative;
             background: var(--cream);
         }
         .gap-kicker {
-            --kicker-top: 132px;
             position: sticky;
             top: var(--kicker-top);
             z-index: 3;
-            width: max-content;
+            width: 100%;
             margin: var(--kicker-top) 0 0;
-            padding: 12px var(--page) 0;
+            padding: 12px var(--page) 16px;
             background: var(--cream);
+        }
+        .gap-kicker::before,
+        .making-head::before,
+        .system-kicker::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            width: 100vw;
+            height: var(--kicker-top);
+            background: inherit;
+            transform: translateX(-50%);
+            pointer-events: none;
         }
         .gap-scrolly {
             display: grid;
@@ -307,7 +320,9 @@
             height: 100dvh;
             display: flex;
             align-items: center;
-            background: var(--cream);
+            /* The consent-forms label sits above the circle, so center the
+               graphic in the space below the sticky title. */
+            padding-top: calc(var(--kicker-top) + 64px);
         }
         .gap-step {
             min-height: 100dvh;
@@ -337,7 +352,7 @@
             width: 100%;
             height: 100%;
             opacity: 1;
-            --target-r: clamp(64px, 6.2vw, 88px);
+            --target-r: clamp(56px, min(6.2vw, 8vh), 88px);
             --circle-inset: calc(var(--target-r) * 4.25);
             --vb-w: 635.2012;
             --vb-h: 532.9525;
@@ -359,6 +374,7 @@
         }
         .gap-plate {
             z-index: 0;
+            display: none;
             background: var(--cream);
             box-shadow: 0 0 0 22px var(--cream);
         }
@@ -420,7 +436,7 @@
             position: sticky;
             top: var(--kicker-top);
             z-index: 4;
-            width: 43%;
+            width: 100%;
             margin: var(--kicker-top) 0 0;
             padding: 8px var(--page) 16px;
             background: var(--blue);
@@ -454,8 +470,9 @@
             top: 0;
             height: 100dvh;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
+            padding-bottom: clamp(32px, 6dvh, 64px);
             background: var(--blue);
         }
         .making-step {
@@ -473,75 +490,101 @@
             transition: color 280ms ease;
         }
         .making-step.is-on p { color: var(--cream); }
-        .making-hold { height: 100dvh; }
+        .making-hold { height: 50dvh; }
         .making-stage {
-            width: min(100%, 980px);
-            height: auto;
-            transform: translateY(calc(50% - 360 / 1040 * 100%));
+            /* Keeps the drawing below the sticky heading, which ends near 240px. */
+            height: min(calc(100dvh - 320px), 720px);
+            width: auto;
+            max-width: 100%;
+            aspect-ratio: 600 / 500;
+            min-width: 0;
         }
-        .making-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
-        .making-figure {
+        .making-stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .making-tier {
+            fill: var(--cream);
+            font-family: "Founders Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        .making-svg.is-awaiting .making-circle,
+        .making-svg.is-departed .making-pattern { visibility: hidden; }
+        .making-circle-tier { transition: opacity 420ms ease; }
+        .making-svg.is-awaiting .making-circle-tier { opacity: 0; }
+        .gap-stage svg.is-crashing .gap-weave,
+        .gap-stage svg.is-crashing .gap-still,
+        .gap-stage svg.is-crashing .gap-center { visibility: hidden; }
+
+        .crash {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
             display: block;
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            overflow: visible;
+            pointer-events: none;
         }
-        .making-label {
-            fill: var(--cream);
-            font-family: "Founders Grotesk", "Avenir Next", "Segoe UI", sans-serif;
-            font-weight: 400;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
+        .crash-phase { display: none; }
+        .crash-phase.is-on { display: inline; }
 
         .system, .practice {
             background: var(--cream);
             padding: clamp(128px, 14vh, 168px) var(--page) clamp(80px, 12vh, 140px);
         }
-        .system-layout {
+        .system {
+            --kicker-top: 132px;
+            --diamond: clamp(60px, 6vw, 88px);
+            display: flow-root;
+            padding-top: 0;
+        }
+        .system-kicker {
+            position: sticky;
+            top: var(--kicker-top);
+            z-index: 4;
+            margin: var(--kicker-top) calc(var(--page) * -1) 0;
+            padding: 12px var(--page) 16px;
+            background: var(--cream);
+        }
+        .system-row {
             display: grid;
-            grid-template-columns: auto minmax(0, 36em);
-            gap: clamp(12px, 3vw, 36px);
-            align-items: stretch;
-            justify-content: start;
-            margin-top: clamp(28px, 5vh, 56px);
-            margin-left: clamp(28px, 3.5vw, 52px);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(20px, 4vw, 64px);
+            max-width: 1080px;
+            margin: clamp(40px, 7vh, 88px) auto 0;
+            text-align: center;
         }
-        .system-art {
-            --vb-w: 267.7809;
-            --vb-h: 890.9111;
-            --art-h: clamp(440px, 64vh, 760px);
-            --shaft: clamp(64px, 16vw, 240px);
-            position: relative;
-            justify-self: start;
-            width: calc(var(--art-h) * var(--vb-w) / var(--vb-h) + var(--shaft));
-            height: var(--art-h);
-        }
-        .system-svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-        .system-items { position: relative; }
         .system-item {
-            position: absolute;
-            left: 0;
-            right: 0;
-            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
-        .system-item:nth-child(1) { top: 29.3%; }
-        .system-item:nth-child(2) { top: 59.6%; }
-        .system-item:nth-child(3) { top: 89.9%; }
+        .system-diamond {
+            display: block;
+            width: var(--diamond);
+            height: var(--diamond);
+            clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        }
+        .system-diamond-1 { background: linear-gradient(135deg, #9563b3, #7b45a3); }
+        .system-diamond-2 { background: linear-gradient(135deg, #d6c6f4, #b9a1ee); }
+        .system-diamond-3 { background: linear-gradient(135deg, #fca6b8, #f5869e); }
+        .system.is-awaiting .system-diamond { visibility: hidden; }
+        .system-copy {
+            opacity: var(--system-land, 1);
+            transform: translateY(calc((1 - var(--system-land, 1)) * 16px));
+        }
         .system-item h3 {
+            margin-top: clamp(24px, 3.5vh, 40px);
             font-weight: 500;
-            font-size: clamp(13px, 1.85vw, 24px);
-            letter-spacing: 0.14em;
+            font-size: clamp(16px, 1.6vw, 24px);
+            letter-spacing: 0.15em;
             text-transform: uppercase;
         }
         .system-item p {
-            max-width: 26em;
-            margin-top: 6px;
-            font-size: clamp(14px, 2vw, 26px);
+            max-width: 15em;
+            margin: 14px auto 0;
+            font-size: clamp(16px, 1.5vw, 22px);
             line-height: 1.35;
         }
         .practice-copy {
@@ -652,23 +695,45 @@
             svg.hero-art { width: auto; max-width: 100%; }
             .stat-ghost, .stat-ink { white-space: normal; }
             .hero-foot { align-items: start; flex-direction: column; }
-            .gap-kicker { --kicker-top: 96px; }
+            .gap-deck { --kicker-top: 96px; }
             .gap-scrolly { grid-template-columns: 1fr; }
             .gap-copy, .gap-side { grid-area: 1 / 1; }
-            .gap-side-sticky { top: 50dvh; height: 50dvh; align-items: flex-end; padding-bottom: 4dvh; }
-            .gap-step { align-items: flex-start; padding: 148px var(--page) 50dvh; }
+            .gap-side-sticky { top: 50dvh; height: 50dvh; align-items: flex-end; padding-top: 0; padding-bottom: 4dvh; background: var(--cream); }
+            .gap-step { align-items: flex-start; justify-content: center; padding: 148px var(--page) 50dvh; }
+            .gap-step p { margin-inline: auto; text-align: left; }
             .gap-stages { height: min(42vh, 320px); }
             .gap-stage { --target-r: clamp(44px, min(8.15vw, 7.4vh), 64px); }
+            .gap-plate { display: block; }
             .gap-plate, .gap-stage svg { left: 50%; top: 42%; }
             .making-scrolly { grid-template-columns: 1fr; }
             .making-steps, .making-side { grid-area: 1 / 1; }
             .making-head { --kicker-top: 96px; width: 100%; }
             .making-side-sticky { top: 50dvh; height: 50dvh; align-items: flex-end; justify-content: center; padding-bottom: 4dvh; }
-            .making-step { align-items: flex-start; padding: 28px var(--page) 54dvh; }
-            .making-stage { width: 100%; height: auto; transform: none; }
-            .system-layout { grid-template-columns: auto minmax(0, 1fr); }
-            .system-art { --art-h: min(48vh, 400px); --shaft: clamp(32px, 10vw, 72px); }
+            .making-step { align-items: flex-start; justify-content: center; padding: 28px var(--page) 54dvh; }
+            .making-step p {
+                width: min(12em, 100%);
+                margin-inline: auto;
+                text-align: left;
+                font-size: clamp(28px, 3vw, 44px);
+                line-height: 1.18;
+                letter-spacing: -0.02em;
+            }
+            .making-stage { width: min(calc(100% - 2 * var(--page)), calc(42dvh * 600 / 500)); height: auto; max-height: 44dvh; }
+            .system { --kicker-top: 96px; }
             .demo-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .system { --diamond: 56px; }
+            .system-row { grid-template-columns: 1fr; gap: 36px; text-align: left; }
+            .system-item {
+                display: grid;
+                grid-template-columns: var(--diamond) minmax(0, 1fr);
+                column-gap: 24px;
+                align-items: center;
+            }
+            .system-item h3 { margin-top: 0; }
+            .system-item p { max-width: none; margin: 8px 0 0; }
         }
 
         @media (max-width: 860px) {
@@ -780,44 +845,45 @@
             <div class="making-scrolly">
                 <div class="making-steps">
                     <article class="making-step is-on" id="making-1">
-                        <p>We identify discrete treatment decisions within clinical conversation transcripts generated by existing ambient systems and decompose them into constituent elements linked to supporting dialogue.</p>
+                        <p>We identify discrete, observable elements within specific domains of clinical communication using transcripts generated by existing ambient systems, linking each element to its supporting dialogue.</p>
                     </article>
                     <article class="making-step" id="making-2">
-                        <p>Our structured, evidence-linked representation establishes a consistent basis for examining the content, structure, and quality of decision communication across similar decisions.</p>
-                    </article>
-                    <article class="making-step" id="making-3">
-                        <p>A decision links a recommendation and preferences to option A and option B, each with risks, benefits, and burdens.</p>
+                        <p>Our structured, evidence-linked representations provide a consistent way to examine the content, framing, and quality of clinical communication, revealing variation and patterns across comparable conversations.</p>
                     </article>
                     <div class="making-hold" aria-hidden="true"></div>
                 </div>
                 <div class="making-side">
                     <div class="making-side-sticky">
-                        <div class="making-stage" id="makingStage">
-                            <img class="making-figure" src="MakingCommunicationVisible-01.svg" alt="Structured representation of decision communication. A decision links a recommendation and preferences to option A and option B, each with risks, benefits, and burdens.">
-                        </div>
+                        <div class="making-stage" id="makingStage" role="img" aria-label="Conversations break into individual conversations, each with communication elements. Matching elements across conversations link to communication patterns."></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="system" id="system" aria-labelledby="system-kicker">
-            <h2 class="section-kicker" id="system-kicker">System-level applications</h2>
-            <div class="system-layout">
-                <div class="system-art" id="systemArt"></div>
-                <div class="system-items">
-                    <article class="system-item">
+            <h2 class="section-kicker system-kicker" id="system-kicker">System-level applications</h2>
+            <div class="system-row">
+                <article class="system-item">
+                    <span class="system-diamond system-diamond-1" aria-hidden="true"></span>
+                    <div class="system-copy">
                         <h3>Identify</h3>
                         <p>Detect recurring communication gaps and variation.</p>
-                    </article>
-                    <article class="system-item">
+                    </div>
+                </article>
+                <article class="system-item">
+                    <span class="system-diamond system-diamond-2" aria-hidden="true"></span>
+                    <div class="system-copy">
                         <h3>Support</h3>
                         <p>Inform targeted feedback and communication improvement.</p>
-                    </article>
-                    <article class="system-item">
+                    </div>
+                </article>
+                <article class="system-item">
+                    <span class="system-diamond system-diamond-3" aria-hidden="true"></span>
+                    <div class="system-copy">
                         <h3>Connect</h3>
                         <p>Explore links between communication patterns, patient experience, and risk.</p>
-                    </article>
-                </div>
+                    </div>
+                </article>
             </div>
         </section>
 
@@ -940,127 +1006,10 @@
             window.location.href = `mailto:info@ccqsys.com?subject=${encodeURIComponent("Demo request")}&body=${encodeURIComponent(lines.join("\n"))}`;
         });
 
-        const systemArt = document.getElementById("systemArt");
-        const systemVB = { w: 267.7809, h: 890.9111, anchor: 27 };
-
-        function ribbonSpan(d, x) {
-            const scale = 8;
-            const canvas = document.createElement("canvas");
-            canvas.width = 1;
-            canvas.height = Math.ceil(systemVB.h * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.scale(scale, scale);
-            ctx.translate(-x, 0);
-            ctx.fill(new Path2D(d));
-            const data = ctx.getImageData(0, 0, 1, canvas.height).data;
-            let y0 = -1;
-            let y1 = -1;
-            for (let y = 0; y < canvas.height; y++) {
-                if (data[y * 4 + 3] > 200) {
-                    if (y0 < 0) y0 = y;
-                    y1 = y;
-                }
-            }
-            if (y0 < 0) return null;
-            return { y: y0 / scale, height: (y1 - y0 + 1) / scale };
-        }
-
-        function stretchSystem() {
-            const svg = systemArt.querySelector("svg");
-            if (!svg) return;
-            const height = systemArt.getBoundingClientRect().height;
-            if (!height) return;
-            const probe = systemArt.appendChild(document.createElement("span"));
-            probe.style.cssText = "position:absolute;width:var(--shaft);height:0;overflow:hidden";
-            const shaft = probe.getBoundingClientRect().width;
-            probe.remove();
-            const unit = height / systemVB.h;
-            const sx = 1 + shaft / ((systemVB.w - systemVB.anchor) * unit);
-            const right = systemVB.w + shaft / unit;
-            svg.setAttribute("viewBox", `0 0 ${right} ${systemVB.h}`);
-            const stretch = `translate(${systemVB.anchor} 0) scale(${sx} 1) translate(${-systemVB.anchor} 0)`;
-            svg.querySelectorAll(".system-ribbon").forEach((group) => {
-                group.querySelector(".system-ribbon-shape").setAttribute("transform", stretch);
-                const edge = Number(group.dataset.cx) + Number(group.dataset.bw) / 2;
-                const shift = (Number(group.dataset.cx) - systemVB.anchor) * (sx - 1);
-                const clipId = group.getAttribute("clip-path").slice(5, -1);
-                const clipRect = document.getElementById(clipId).querySelector("rect");
-                clipRect.setAttribute("x", -40);
-                clipRect.setAttribute("width", edge + shift + 40);
-            });
-            svg.querySelectorAll(".system-bar").forEach((bar) => {
-                const shift = (Number(bar.dataset.cx) - systemVB.anchor) * (sx - 1);
-                bar.setAttribute("transform", `translate(${shift} 0)`);
-            });
-        }
-
-        function loadSystemArt() {
-            fetch("System-Level-01.svg")
-                .then((response) => response.text())
-                .then((markup) => {
-                    const source = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
-                    const ns = "http://www.w3.org/2000/svg";
-                    const svg = document.createElementNS(ns, "svg");
-                    svg.setAttribute("class", "system-svg");
-                    svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
-                    svg.setAttribute("aria-hidden", "true");
-                    const defs = document.importNode(source.querySelector("defs"), true);
-                    svg.appendChild(defs);
-                    const bars = [...source.querySelectorAll(".system-bar")].map((bar) => document.importNode(bar, true));
-                    svg.append(...bars);
-                    systemArt.replaceChildren(svg);
-                    const metrics = bars.map((bar) => {
-                        const box = bar.getBBox();
-                        bar.remove();
-                        return { cx: box.x + box.width / 2, w: box.width, left: box.x, right: box.x + box.width };
-                    });
-                    const ribbons = [...source.querySelectorAll("path")].filter((path) => (path.getAttribute("fill") || "").startsWith("url"));
-                    ribbons.forEach((path, index) => {
-                        const fill = path.getAttribute("fill");
-                        const bar = metrics[fill === "url(#linear-gradient-2)" ? 0 : fill === "url(#linear-gradient-3)" ? 1 : 2];
-                        const end = ribbonSpan(path.getAttribute("d"), bar.left - 1) || { y: bar.left, height: 0 };
-                        const clip = document.createElementNS(ns, "clipPath");
-                        clip.id = `system-ribbon-clip-${index}`;
-                        const clipRect = document.createElementNS(ns, "rect");
-                        clipRect.setAttribute("x", -40);
-                        clipRect.setAttribute("y", -20);
-                        clipRect.setAttribute("width", systemVB.w + 40);
-                        clipRect.setAttribute("height", systemVB.h + 40);
-                        clip.appendChild(clipRect);
-                        defs.appendChild(clip);
-                        const group = document.createElementNS(ns, "g");
-                        group.setAttribute("class", "system-ribbon");
-                        group.dataset.cx = bar.cx;
-                        group.dataset.bw = bar.w;
-                        group.setAttribute("clip-path", `url(#system-ribbon-clip-${index})`);
-                        const shape = document.createElementNS(ns, "g");
-                        shape.setAttribute("class", "system-ribbon-shape");
-                        shape.appendChild(document.importNode(path, true));
-                        const tail = document.createElementNS(ns, "rect");
-                        tail.setAttribute("x", bar.left - 1);
-                        tail.setAttribute("y", end.y);
-                        tail.setAttribute("width", bar.w + 6);
-                        tail.setAttribute("height", end.height);
-                        tail.setAttribute("fill", fill);
-                        shape.appendChild(tail);
-                        group.appendChild(shape);
-                        svg.appendChild(group);
-                    });
-                    bars.forEach((bar, index) => {
-                        bar.dataset.cx = metrics[index].cx;
-                        svg.appendChild(bar);
-                    });
-                    svg.appendChild(document.importNode(source.querySelector("circle"), true));
-                    stretchSystem();
-                });
-            window.addEventListener("resize", stretchSystem);
-        }
-
         paintStat();
         highlightNav();
         window.addEventListener("scroll", highlightNav, { passive: true });
         window.addEventListener("resize", highlightNav);
-        loadSystemArt();
         if (!reduceMotion) {
             window.addEventListener("scroll", paintStat, { passive: true });
             window.addEventListener("resize", paintStat);
@@ -1521,9 +1470,11 @@
             still.setAttribute("stroke", GOLD);
             still.setAttribute("stroke-width", "2");
             still.setAttribute("stroke-dasharray", "3 3");
+            still.setAttribute("class", "gap-still");
             still.style.opacity = "0";
 
             const center = document.importNode(orbitKids[8], true);
+            center.setAttribute("class", "gap-center");
             const labels = document.createElementNS(SVG_NS, "g");
             [
                 { set: "orbit", lines: ["EXPERIENCE", "SURVEYS"], x: 3.2, y: 23.9, w: 96.1, h: 26.5, align: "left" },
@@ -1536,9 +1487,10 @@
 
             [weaveBack, disc, ring, orbits, cross, steps, weaveFront, still, center, labels].forEach((node) => svg.appendChild(node));
             gapStage.appendChild(svg);
-            gapScene = { svg, disc, ring, orbits, ellipses, turns, cross, steps, stepPaths, weaveBack, weaveFront, backDashes, frontDashes, still };
+            gapScene = { svg, disc, ring, orbits, ellipses, turns, cross, steps, stepPaths, weaveBack, weaveFront, backDashes, frontDashes, still, center };
             orbitMode = "hidden";
             presentGap(pendingPane);
+            queueMaking();
         }
 
         Promise.all([
@@ -1552,49 +1504,29 @@
 
         const makingStage = document.getElementById("makingStage");
         const makingSteps = [...document.querySelectorAll(".making-step")];
-        let renderMaking = null;
         const makingScrolly = document.querySelector(".making-scrolly");
-        const makingSchedule = {
-            recommendation: [0.04, 0.16],
-            preferences: [0.08, 0.20],
-            "option-a": [0.12, 0.28],
-            "option-b": [0.16, 0.32],
-            "a-risks": [0.30, 0.44],
-            "a-benefits": [0.34, 0.48],
-            "a-burdens": [0.38, 0.52],
-            "b-risks": [0.36, 0.50],
-            "b-benefits": [0.40, 0.54],
-            "b-burdens": [0.44, 0.60]
-        };
-        const makingTree = {
-            id: "decision",
-            label: "Decision",
-            shape: "card",
-            children: [
-                {
-                    id: "option-a",
-                    label: "Option A",
-                    shape: "circle",
-                    children: [
-                        { id: "a-risks", label: "Risks", shape: "circle" },
-                        { id: "a-benefits", label: "Benefits", shape: "circle" },
-                        { id: "a-burdens", label: "Burdens", shape: "circle" }
-                    ]
-                },
-                { id: "recommendation", label: "Recommendation", shape: "triangle" },
-                { id: "preferences", label: "Preferences", shape: "triangle" },
-                {
-                    id: "option-b",
-                    label: "Option B",
-                    shape: "circle",
-                    children: [
-                        { id: "b-risks", label: "Risks", shape: "circle" },
-                        { id: "b-benefits", label: "Benefits", shape: "circle" },
-                        { id: "b-burdens", label: "Burdens", shape: "circle" }
-                    ]
-                }
-            ]
-        };
+        const makingShown = [0, 0];
+        const makingFrom = [0, 0];
+        const makingGoal = [0, 0];
+        const makingBegan = [0, 0];
+        const makingOpen = [false, false];
+        const makingDurations = [1500, 1100];
+        let makingAnim = 0;
+        let makingScene = null;
+        let makingMorph = null;
+
+        const MAKING_RING = 95;
+        const MAKING_COLUMNS = [-119, 0, 119];
+        const MAKING_PEERS = [-26, 0, 26];
+        const MAKING_SEEDS = [[-33, -33], [33, -33], [0, 0], [-33, 33], [33, 33]];
+        const MAKING_ROWS = { lead: 131, element: 212, pattern: 349 };
+        const MAKING_TIERS = [
+            { lines: ["Conversations"], y: 0 },
+            { lines: ["Individual", "conversations"], y: MAKING_ROWS.lead },
+            { lines: ["Communication", "elements"], y: MAKING_ROWS.element },
+            { lines: ["Communication", "patterns"], y: MAKING_ROWS.pattern }
+        ];
+        const SYSTEM_FILLS = [["#9563b3", "#7b45a3"], ["#d6c6f4", "#b9a1ee"], ["#fca6b8", "#f5869e"]];
 
         function makingCircle(r) {
             return `M ${-r} 0 A ${r} ${r} 0 1 1 ${r} 0 A ${r} ${r} 0 1 1 ${-r} 0 Z`;
@@ -1607,367 +1539,427 @@
         function makingTriangle(w, h) {
             return `M 0 ${(-h * 0.58).toFixed(2)} L ${(w / 2).toFixed(2)} ${(h * 0.42).toFixed(2)} L ${(-w / 2).toFixed(2)} ${(h * 0.42).toFixed(2)} Z`;
         }
-        function makingShape(kind, depth) {
-            if (kind === "card") return { start: makingCircle(46), final: makingCard(144, 144, 8), startR: 46, hit: 78 };
-            if (kind === "triangle") return { start: makingCircle(20), final: makingTriangle(96, 84), startR: 20, hit: 52 };
-            if (depth > 1) return { start: makingCircle(16), final: makingCircle(44), startR: 16, hit: 44 };
-            return { start: makingCircle(20), final: makingCircle(58), startR: 20, hit: 58 };
+        function makingDiamond(half) {
+            return `M 0 ${-half} L ${half} 0 L 0 ${half} L ${-half} 0 Z`;
         }
+        const MAKING_SHAPES = {
+            seed: { start: makingCircle(10), final: makingCard(32, 32, 7) },
+            lead: { start: makingCircle(9), final: makingCard(34, 34, 7) },
+            element: { start: makingCircle(6), final: makingTriangle(18, 16) },
+            pattern: { start: makingCircle(8), final: makingDiamond(37) }
+        };
         function makingEase(t) {
             const x = Math.max(0, Math.min(1, t));
             return x * x * (3 - 2 * x);
         }
-
-        const makingSpots = {
-            decision: { x: 0, y: 0 },
-            recommendation: { x: -280, y: -220 },
-            preferences: { x: 280, y: -220 },
-            "option-a": { x: -270, y: 280 },
-            "option-b": { x: 270, y: 280 },
-            "a-risks": { x: -460, y: 530 },
-            "a-benefits": { x: -270, y: 530 },
-            "a-burdens": { x: -80, y: 530 },
-            "b-risks": { x: 80, y: 530 },
-            "b-benefits": { x: 270, y: 530 },
-            "b-burdens": { x: 460, y: 530 }
-        };
-
-        function makingConnector(x1, y1, x2, y2) {
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const len = Math.hypot(dx, dy) || 1;
-            const side = Math.sign(x2 || x1 || 1);
-            const bend = Math.min(20, len * 0.05) * side;
-            const cx = (x1 + x2) / 2 + bend;
-            const cy = (y1 + y2) / 2;
-            return `M ${x1.toFixed(2)} ${y1.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+        function mix(a, b, t) {
+            return a + (b - a) * t;
+        }
+        function makingTween(shape) {
+            const snap = (t) => (t < 0.5 ? shape.start : shape.final);
+            if (!makingMorph) return snap;
+            try {
+                return makingMorph.interpolate(shape.start, shape.final, { maxSegmentLength: 2 });
+            } catch (error) {
+                return snap;
+            }
+        }
+        function svgNode(tag, attrs = {}, parent = null) {
+            const node = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+            if (parent) parent.appendChild(node);
+            return node;
+        }
+        function gooFilter(defs, id) {
+            const filter = svgNode("filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%", "color-interpolation-filters": "sRGB" }, defs);
+            const blur = svgNode("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "4", result: "blur" }, filter);
+            svgNode("feColorMatrix", { in: "blur", mode: "matrix", values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7", result: "goo" }, filter);
+            svgNode("feComposite", { in: "SourceGraphic", in2: "goo", operator: "atop" }, filter);
+            return blur;
         }
 
-        function buildMakingScene(hierarchy, shape, morphLib) {
-            const root = hierarchy.hierarchy(makingTree);
-            root.each((node) => {
-                const spot = makingSpots[node.data.id];
-                node.x = spot.x;
-                node.y = spot.y;
+        function makingDots(length, travel) {
+            const visible = length * Math.max(0, Math.min(1, travel));
+            if (visible < 0.5) return `0 ${(length + 10).toFixed(2)}`;
+            const gap = 5.6;
+            const parts = [];
+            for (let cursor = 0; cursor <= visible; cursor += gap) parts.push("0.01", String(gap));
+            parts[parts.length - 1] = (length + 10).toFixed(2);
+            return parts.join(" ");
+        }
+        function makingLink(parent, a, b) {
+            const node = svgNode("path", { d: `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} L ${b.x.toFixed(2)} ${b.y.toFixed(2)}` }, parent);
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            return { node, a, dx, dy, length: Math.hypot(dx, dy), key: -1 };
+        }
+        function revealLink(link, x, y) {
+            const along = ((x - link.a.x) * link.dx + (y - link.a.y) * link.dy) / (link.length * link.length || 1);
+            const travel = Math.max(0, Math.min(1, along));
+            const key = Math.round(travel * 400);
+            if (key === link.key) return;
+            link.key = key;
+            link.node.style.strokeDasharray = makingDots(link.length, travel);
+        }
+
+        function buildMakingScene() {
+            const svg = svgNode("svg", { viewBox: "-160 -105 600 500", class: "making-svg", "aria-hidden": "true" });
+            const defs = svgNode("defs", {}, svg);
+            gooFilter(defs, "making-goo");
+            const links = svgNode("g", { fill: "none", stroke: "rgba(247, 246, 241, 0.9)", "stroke-width": "2.2", "stroke-linecap": "round" }, svg);
+            const goo = svgNode("g", { filter: "url(#making-goo)", fill: "#F7F6F1" }, svg);
+            const crisp = svgNode("g", { fill: "#F7F6F1" }, svg);
+            const tiers = svgNode("g", {}, svg);
+
+            const circleCrisp = svgNode("g", { class: "making-circle" }, crisp);
+            const ring = svgNode("circle", { cx: 0, cy: 0, r: MAKING_RING, fill: "none", stroke: "#F7F6F1", "stroke-width": "3" }, circleCrisp);
+            MAKING_SEEDS.forEach(([x, y]) => {
+                svgNode("path", { d: MAKING_SHAPES.seed.final, transform: `translate(${x} ${y})` }, circleCrisp);
             });
 
-            const svg = document.createElementNS(SVG_NS, "svg");
-            svg.setAttribute("viewBox", "-560 -360 1120 1040");
-            svg.setAttribute("aria-hidden", "true");
-            const defs = document.createElementNS(SVG_NS, "defs");
-            const filter = document.createElementNS(SVG_NS, "filter");
-            filter.setAttribute("id", "making-goo");
-            filter.setAttribute("x", "-80%");
-            filter.setAttribute("y", "-80%");
-            filter.setAttribute("width", "260%");
-            filter.setAttribute("height", "260%");
-            filter.setAttribute("color-interpolation-filters", "sRGB");
-            const blur = document.createElementNS(SVG_NS, "feGaussianBlur");
-            blur.setAttribute("in", "SourceGraphic");
-            blur.setAttribute("stdDeviation", "12");
-            blur.setAttribute("result", "blur");
-            const matrix = document.createElementNS(SVG_NS, "feColorMatrix");
-            matrix.setAttribute("in", "blur");
-            matrix.setAttribute("mode", "matrix");
-            matrix.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9");
-            matrix.setAttribute("result", "goo");
-            const composite = document.createElementNS(SVG_NS, "feComposite");
-            composite.setAttribute("in", "SourceGraphic");
-            composite.setAttribute("in2", "goo");
-            composite.setAttribute("operator", "atop");
-            filter.append(blur, matrix, composite);
-            defs.appendChild(filter);
-            const links = document.createElementNS(SVG_NS, "g");
-            links.setAttribute("fill", "none");
-            links.setAttribute("stroke", "rgba(247,246,241,0.55)");
-            links.setAttribute("stroke-width", "2.4");
-            links.setAttribute("stroke-linecap", "round");
-            const goo = document.createElementNS(SVG_NS, "g");
-            goo.setAttribute("filter", "url(#making-goo)");
-            const labels = document.createElementNS(SVG_NS, "g");
-            svg.append(defs, links, goo, labels);
+            const actors = [];
+            function addActor(kind, from, to, set, span, link, drop = false) {
+                const shape = MAKING_SHAPES[kind];
+                const blob = svgNode("path", { opacity: "0" }, goo);
+                const body = drop ? null : svgNode("path", { d: shape.final, transform: `translate(${to.x} ${to.y})`, opacity: "0" }, crisp);
+                if (kind === "pattern") {
+                    blob.setAttribute("class", "making-pattern");
+                    if (body) body.setAttribute("class", "making-pattern");
+                }
+                actors.push({ kind, from, to, set, span, link, blob, body, drop, tween: drop ? null : makingTween(shape), lastD: "" });
+            }
 
-            const actors = root.descendants().map((node) => {
-                const spec = makingShape(node.data.shape, node.depth);
-                let tween = null;
-                if (morphLib) {
-                    try {
-                        tween = morphLib.interpolate(spec.start, spec.final, { maxSegmentLength: 5 });
-                    } catch (error) {
-                        tween = null;
-                    }
-                }
-                const blob = document.createElementNS(SVG_NS, "path");
-                blob.setAttribute("fill", "#F7F6F1");
-                blob.setAttribute("d", node.depth === 0 ? spec.final : spec.start);
-                goo.appendChild(blob);
-                let connector = null;
-                if (node.parent) {
-                    connector = document.createElementNS(SVG_NS, "path");
-                    connector.setAttribute("d", makingConnector(node.parent.x, node.parent.y, node.x, node.y));
-                    links.appendChild(connector);
-                }
-                const label = document.createElementNS(SVG_NS, "text");
-                label.setAttribute("class", "making-label");
-                label.setAttribute("text-anchor", "middle");
-                label.setAttribute("dominant-baseline", "middle");
-                label.setAttribute("font-size", node.depth > 1 ? "17" : "21");
-                label.textContent = node.data.label;
-                labels.appendChild(label);
-                return { node, spec, tween, blob, connector, label, length: 0 };
+            MAKING_COLUMNS.forEach((x, column) => {
+                const [sx, sy] = MAKING_SEEDS[[3, 2, 4][column]];
+                const to = { x, y: MAKING_ROWS.lead };
+                const reach = Math.hypot(x, to.y - 17) || 1;
+                const start = { x: x / reach * (MAKING_RING + 4), y: (to.y - 17) / reach * (MAKING_RING + 4) };
+                addActor("lead", { x: sx, y: sy }, to, 0, [0, 0.55], makingLink(links, start, { x, y: to.y - 21 }));
+            });
+            MAKING_COLUMNS.forEach((x) => {
+                MAKING_PEERS.forEach((dx) => {
+                    const to = { x: x + dx, y: MAKING_ROWS.element };
+                    const link = makingLink(links, { x, y: MAKING_ROWS.lead + 20 }, { x: to.x, y: to.y - 12.5 });
+                    addActor("element", { x, y: MAKING_ROWS.lead }, to, 0, [0.45, 1], link);
+                });
+            });
+            MAKING_COLUMNS.forEach((x, index) => {
+                const to = { x, y: MAKING_ROWS.pattern };
+                MAKING_COLUMNS.forEach((column, source) => {
+                    const from = { x: column + MAKING_PEERS[index], y: MAKING_ROWS.element };
+                    const link = makingLink(links, { x: from.x, y: from.y + 10 }, { x, y: to.y - 40 });
+                    addActor("pattern", from, to, 1, [0, 1], link, source !== 1);
+                });
             });
 
-            makingStage.querySelector(".making-figure")?.remove();
-            makingStage.appendChild(svg);
-            actors.forEach((actor) => {
-                if (!actor.connector) return;
-                actor.length = actor.connector.getTotalLength();
+            const tierNodes = MAKING_TIERS.map((tier, index) => {
+                const group = svgNode("g", index === 0 ? { class: "making-circle-tier" } : {}, tiers);
+                svgNode("line", { x1: 223, x2: 223, y1: tier.y - 20, y2: tier.y + 20, stroke: "#F7F6F1", "stroke-width": "2.5" }, group);
+                tier.lines.forEach((text, line) => {
+                    const label = svgNode("text", {
+                        class: "making-tier",
+                        x: 259,
+                        y: tier.y + (line - (tier.lines.length - 1) / 2) * 19,
+                        "dominant-baseline": "central"
+                    }, group);
+                    label.textContent = text;
+                });
+                return group;
             });
-            function dottedReveal(length, travel) {
-                const visible = length * Math.max(0, Math.min(1, travel));
-                const dot = 0.8;
-                const gap = 8.4;
-                if (visible < 0.6) return `0 ${length.toFixed(2)}`;
-                const parts = [];
-                let cursor = 0;
-                while (cursor < visible - 0.2) {
-                    const dash = Math.min(dot, visible - cursor);
-                    parts.push(dash.toFixed(2));
-                    cursor += dash;
-                    if (cursor >= visible - 0.2) {
-                        parts.push(Math.max(gap, length - cursor).toFixed(2));
-                        break;
-                    }
-                    const hole = Math.min(gap, visible - cursor);
-                    cursor += hole;
-                    if (cursor >= visible - 0.2) {
-                        parts.push(Math.max(gap, length - cursor + hole).toFixed(2));
-                        break;
-                    }
-                    parts.push(hole.toFixed(2));
-                }
-                return parts.join(" ");
-            }
 
-            function pointAlong(actor, t) {
-                if (!actor.connector) return { x: 0, y: 0 };
-                const spot = actor.connector.getPointAtLength(actor.length * Math.max(0, Math.min(1, t)));
-                return { x: spot.x, y: spot.y };
-            }
-            function labelSize(actor) {
-                const fs = actor.node.depth > 1 ? 17 : 21;
-                return { w: actor.node.data.label.length * fs * 0.64, h: fs };
-            }
-            function closestOnSegment(ax, ay, bx, by, px, py) {
-                const abx = bx - ax;
-                const aby = by - ay;
-                const denom = abx * abx + aby * aby || 1;
-                const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / denom));
-                return { x: ax + abx * t, y: ay + aby * t };
-            }
-            function labelHome(actor, sx, sy) {
-                const size = labelSize(actor);
-                const hit = actor.spec.hit;
-                let ux = 0;
-                let uy = 1;
-                if (actor.node.depth === 0) {
-                    uy = 1;
-                } else if (actor.node.data.shape === "triangle") {
-                    uy = -1;
-                } else if (actor.node.depth === 1) {
-                    ux = Math.sign(sx || 1);
-                    uy = 0;
-                }
-                const len = Math.hypot(ux, uy) || 1;
-                ux /= len;
-                uy /= len;
-                const extra = Math.abs(ux) > Math.abs(uy) ? size.w / 2 : size.h / 2;
-                return {
-                    actor,
-                    sx,
-                    sy,
-                    w: size.w,
-                    h: size.h,
-                    homeX: sx + ux * (hit + 20 + extra),
-                    homeY: sy + uy * (hit + 20 + extra)
-                };
-            }
-            function relaxLabels(items, obstacles, segments) {
-                const placed = items.map((item) => ({ ...item, x: item.homeX, y: item.homeY }));
-                for (let iter = 0; iter < 28; iter++) {
-                    for (const label of placed) {
-                        for (const shape of obstacles) {
-                            let dx = label.x - shape.x;
-                            let dy = label.y - shape.y;
-                            let dist = Math.hypot(dx, dy);
-                            if (dist < 0.01) {
-                                dx = 0;
-                                dy = 1;
-                                dist = 1;
-                            }
-                            const reach = (Math.abs(dx) > Math.abs(dy) ? label.w : label.h) * 0.5;
-                            const min = shape.r + reach + 16;
-                            if (dist < min) {
-                                const push = (min - dist) * 0.72;
-                                label.x += (dx / dist) * push;
-                                label.y += (dy / dist) * push;
-                            }
-                        }
-                        for (const seg of segments) {
-                            const closest = closestOnSegment(seg.ax, seg.ay, seg.bx, seg.by, label.x, label.y);
-                            let dx = label.x - closest.x;
-                            let dy = label.y - closest.y;
-                            let dist = Math.hypot(dx, dy);
-                            if (dist < 0.01) {
-                                const sx = seg.bx - seg.ax;
-                                const sy = seg.by - seg.ay;
-                                const sl = Math.hypot(sx, sy) || 1;
-                                dx = -sy / sl;
-                                dy = sx / sl;
-                                dist = 1;
-                            }
-                            const min = 18 + label.h * 0.42;
-                            if (dist < min) {
-                                const push = (min - dist) * 0.8;
-                                label.x += (dx / dist) * push;
-                                label.y += (dy / dist) * push;
-                            }
-                        }
-                        for (const other of placed) {
-                            if (other === label) continue;
-                            const dx = label.x - other.x;
-                            const dy = label.y - other.y;
-                            const minX = (label.w + other.w) * 0.52 + 12;
-                            const minY = (label.h + other.h) * 0.65 + 8;
-                            if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
-                                if (Math.abs(dx) / minX <= Math.abs(dy) / minY) {
-                                    label.x += Math.sign(dx || 1) * (minX - Math.abs(dx)) * 0.5;
-                                } else {
-                                    label.y += Math.sign(dy || 1) * (minY - Math.abs(dy)) * 0.5;
-                                }
-                            }
-                        }
-                        label.x += (label.homeX - label.x) * 0.16;
-                        label.y += (label.homeY - label.y) * 0.16;
-                    }
-                }
-                return placed;
-            }
-            function writeLabel(item) {
-                const dx = item.x - item.sx;
-                const dy = item.y - item.sy;
-                let anchor = "middle";
-                let x = item.x;
-                if (Math.abs(dx) > Math.abs(dy) * 0.55) {
-                    if (dx >= 0) {
-                        anchor = "start";
-                        x = item.x - item.w / 2;
+            function render() {
+                actors.forEach((actor) => {
+                    const shown = reduceMotion ? 1 : makingShown[actor.set];
+                    const local = Math.max(0, Math.min(1, (shown - actor.span[0]) / (actor.span[1] - actor.span[0])));
+                    const move = makingEase(local);
+                    const x = mix(actor.from.x, actor.to.x, move);
+                    const y = mix(actor.from.y, actor.to.y, move);
+                    const visible = local > 0.004;
+                    let d;
+                    let gooOpacity = 0;
+                    let crispOpacity = 0;
+                    if (actor.drop) {
+                        const shrink = makingEase((local - 0.62) / 0.38);
+                        d = makingCircle(Math.max(0.01, 7 * (1 - shrink)));
+                        gooOpacity = visible ? 1 - shrink : 0;
                     } else {
-                        anchor = "end";
-                        x = item.x + item.w / 2;
+                        d = actor.tween(makingEase(Math.max(0, (local - 0.12) / 0.78)));
+                        const release = actor.kind === "pattern" ? 0.7 : 0.24;
+                        gooOpacity = visible ? 1 - makingEase(Math.max(0, (local - release) / 0.3)) : 0;
+                        crispOpacity = visible ? makingEase(Math.max(0, (local - 0.16) / 0.4)) : 0;
                     }
-                }
-                item.actor.label.setAttribute("text-anchor", anchor);
-                item.actor.label.setAttribute("x", x.toFixed(2));
-                item.actor.label.setAttribute("y", item.y.toFixed(2));
-            }
-            function connectorSegments(actor, travel) {
-                if (!actor.connector || travel <= 0.02) return [];
-                const steps = 5;
-                const pts = [];
-                for (let i = 0; i <= steps; i++) {
-                    pts.push(actor.connector.getPointAtLength(actor.length * travel * (i / steps)));
-                }
-                const segs = [];
-                for (let i = 0; i < pts.length - 1; i++) {
-                    segs.push({ ax: pts[i].x, ay: pts[i].y, bx: pts[i + 1].x, by: pts[i + 1].y });
-                }
-                return segs;
+                    if (d !== actor.lastD) {
+                        actor.blob.setAttribute("d", d);
+                        if (actor.body) actor.body.setAttribute("d", d);
+                        actor.lastD = d;
+                    }
+                    const place = `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+                    actor.blob.setAttribute("transform", place);
+                    actor.blob.setAttribute("opacity", gooOpacity.toFixed(3));
+                    if (actor.body) {
+                        actor.body.setAttribute("transform", place);
+                        actor.body.setAttribute("opacity", crispOpacity.toFixed(3));
+                    }
+                    actor.link.node.setAttribute("opacity", visible ? "1" : "0");
+                    revealLink(actor.link, x, y);
+                });
+                const first = reduceMotion ? 1 : makingShown[0];
+                const second = reduceMotion ? 1 : makingShown[1];
+                tierNodes[1].setAttribute("opacity", makingEase((first - 0.3) / 0.25).toFixed(3));
+                tierNodes[2].setAttribute("opacity", makingEase((first - 0.8) / 0.2).toFixed(3));
+                tierNodes[3].setAttribute("opacity", makingEase((second - 0.6) / 0.4).toFixed(3));
             }
 
-            function renderMaking(progress) {
-                const amount = reduceMotion ? 1 : Math.max(0, Math.min(1, progress));
-                const local = new Map();
-                actors.forEach((actor) => {
-                    if (actor.node.depth === 0) {
-                        local.set(actor, 1);
-                        return;
-                    }
-                    const span = makingSchedule[actor.node.data.id];
-                    local.set(actor, makingEase((amount - span[0]) / (span[1] - span[0])));
-                });
-                const homes = [];
-                const obstacles = [];
-                const segments = [];
-                actors.forEach((actor) => {
-                    const travel = local.get(actor);
-                    if (actor.node.depth === 0) {
-                        const formed = makingEase((amount - 0.02) / 0.12);
-                        actor.blob.setAttribute("d", actor.tween ? actor.tween(reduceMotion ? 1 : formed) : actor.spec.final);
-                        actor.blob.setAttribute("transform", "translate(0 0)");
-                        actor.blob.setAttribute("opacity", "1");
-                        actor.label.setAttribute("opacity", "1");
-                        homes.push(labelHome(actor, 0, 0));
-                        obstacles.push({
-                            x: 0,
-                            y: 0,
-                            r: actor.spec.startR + (actor.spec.hit - actor.spec.startR) * formed
-                        });
-                        return;
-                    }
-                    const spot = pointAlong(actor, travel);
-                    const formed = makingEase((travel - 0.58) / 0.42);
-                    const visible = travel > 0.01;
-                    actor.blob.setAttribute("d", actor.tween ? actor.tween(formed) : (formed > 0.5 ? actor.spec.final : actor.spec.start));
-                    actor.blob.setAttribute("transform", `translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)})`);
-                    actor.blob.setAttribute("opacity", visible ? "1" : "0");
-                    if (actor.connector) {
-                        actor.connector.style.strokeDasharray = dottedReveal(actor.length, travel);
-                        actor.connector.style.strokeDashoffset = "0";
-                        actor.connector.setAttribute("opacity", visible ? "1" : "0");
-                    }
-                    const labelIn = makingEase((travel - 0.72) / 0.28);
-                    actor.label.setAttribute("opacity", labelIn.toFixed(3));
-                    if (visible) {
-                        homes.push(labelHome(actor, spot.x, spot.y));
-                        obstacles.push({
-                            x: spot.x,
-                            y: spot.y,
-                            r: actor.spec.startR + (actor.spec.hit - actor.spec.startR) * Math.max(formed, 0.35)
-                        });
-                        segments.push(...connectorSegments(actor, travel));
-                    }
-                });
-                relaxLabels(homes, obstacles, segments).forEach(writeLabel);
-            }
+            makingStage.replaceChildren(svg);
+            render();
+            return {
+                svg,
+                ring,
+                render,
+                patterns: actors.filter((actor) => actor.kind === "pattern" && !actor.drop).map((actor) => actor.body)
+            };
+        }
 
-            renderMaking(0);
-            return renderMaking;
+        function makingTrigger() {
+            const box = makingStage.getBoundingClientRect();
+            return box.top + box.height / 2;
+        }
+        function makingMid(step) {
+            const paragraph = step.querySelector("p");
+            const box = (paragraph || step).getBoundingClientRect();
+            return (box.top + box.bottom) / 2;
+        }
+        function playMaking() {
+            if (makingAnim) return;
+            const frame = (now) => {
+                makingAnim = 0;
+                let moving = false;
+                for (let index = 0; index < makingShown.length; index++) {
+                    const t = Math.min(1, (now - makingBegan[index]) / makingDurations[index]);
+                    makingShown[index] = makingFrom[index] + (makingGoal[index] - makingFrom[index]) * makingEase(t);
+                    if (t < 1) moving = true;
+                    else makingShown[index] = makingGoal[index];
+                }
+                if (makingScene) makingScene.render();
+                if (moving) makingAnim = requestAnimationFrame(frame);
+            };
+            makingAnim = requestAnimationFrame(frame);
         }
 
         function syncMaking() {
-            if (!renderMaking || !makingScrolly) return;
-            const rect = makingScrolly.getBoundingClientRect();
-            const span = makingSteps.reduce((sum, step) => sum + step.offsetHeight, 0);
-            const passed = Math.min(Math.max(-rect.top, 0), span);
-            const amount = reduceMotion ? 1 : (span ? passed / span : 0);
-            renderMaking(amount);
-            const narrow = window.innerWidth <= 1050;
-            const reading = window.innerHeight * (narrow ? 0.32 : 0.5);
-            let index = 0;
+            if (!makingScene || !makingScrolly) return;
+            const sticky = document.querySelector(".making-side-sticky");
+            const stickyTop = sticky ? parseFloat(getComputedStyle(sticky).top) || 0 : 0;
+            const stickyBox = sticky ? sticky.getBoundingClientRect() : null;
+            const waiting = !stickyBox || stickyBox.top > stickyTop + 2;
+            const line = makingTrigger();
+            let active = 0;
             let nearest = Infinity;
-            makingSteps.forEach((step, stepIndex) => {
-                const paragraph = step.querySelector("p");
-                const anchor = paragraph
-                    ? paragraph.getBoundingClientRect().top
-                    : step.getBoundingClientRect().top;
-                const distance = Math.abs(anchor - reading);
+            makingSteps.forEach((step, index) => {
+                const mid = makingMid(step);
+                const distance = Math.abs(mid - line);
                 if (distance < nearest) {
                     nearest = distance;
-                    index = stepIndex;
+                    active = index;
+                }
+                if (reduceMotion) return;
+                const crossed = !waiting && mid <= line + 8;
+                const returned = waiting || mid > line + 56;
+                if (!makingOpen[index] && crossed) makingOpen[index] = true;
+                else if (makingOpen[index] && returned) makingOpen[index] = false;
+                const goal = makingOpen[index] ? 1 : 0;
+                if (goal !== makingGoal[index]) {
+                    makingFrom[index] = makingShown[index];
+                    makingGoal[index] = goal;
+                    makingBegan[index] = performance.now();
                 }
             });
-            makingSteps.forEach((step, stepIndex) => step.classList.toggle("is-on", stepIndex === index));
+            makingSteps.forEach((step, index) => step.classList.toggle("is-on", index === active));
+            if (reduceMotion) {
+                makingShown.fill(1);
+                makingScene.render();
+                return;
+            }
+            playMaking();
+        }
+
+        let crash = null;
+        function buildCrash() {
+            const svg = svgNode("svg", { class: "crash", "aria-hidden": "true" });
+            const defs = svgNode("defs", {}, svg);
+            const clip = (id) => svgNode("rect", { x: "-100", y: "0", width: "1", height: "1" }, svgNode("clipPath", { id, clipPathUnits: "userSpaceOnUse" }, defs));
+            const clips = {
+                circleTop: clip("crash-circle-top"),
+                circleBottom: clip("crash-circle-bottom"),
+                patternTop: clip("crash-pattern-top"),
+                patternBottom: clip("crash-pattern-bottom")
+            };
+            const blur = gooFilter(defs, "crash-goo");
+            SYSTEM_FILLS.forEach(([from, to], index) => {
+                const gradient = svgNode("linearGradient", { id: `crash-fill-${index}`, x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+                svgNode("stop", { offset: "0", "stop-color": from }, gradient);
+                svgNode("stop", { offset: "1", "stop-color": to }, gradient);
+            });
+
+            const circlePhase = svgNode("g", { class: "crash-phase" }, svg);
+            const circleLayers = [
+                { clip: "crash-circle-top", ring: GOLD, dashed: true, ink: "#000", seed: "#003F82" },
+                { clip: "crash-circle-bottom", ring: "#F7F6F1", dashed: false, ink: "#F7F6F1", seed: "#F7F6F1" }
+            ].map((spec) => {
+                const layer = svgNode("g", { "clip-path": `url(#${spec.clip})` }, circlePhase);
+                const ring = svgNode("circle", { fill: "none", stroke: spec.ring }, layer);
+                const label = svgNode("g", { fill: spec.ink }, layer);
+                const seeds = svgNode("g", { filter: "url(#crash-goo)", fill: spec.seed }, layer);
+                return { spec, ring, label, seeds: MAKING_SEEDS.map(() => svgNode("path", {}, seeds)) };
+            });
+
+            const patternPhase = svgNode("g", { class: "crash-phase" }, svg);
+            const patternLayers = ["crash-pattern-top", "crash-pattern-bottom"].map((id, layerIndex) => {
+                const layer = svgNode("g", { "clip-path": `url(#${id})` }, patternPhase);
+                return SYSTEM_FILLS.map((fill, index) => svgNode("path", { fill: layerIndex === 0 ? "#F7F6F1" : `url(#crash-fill-${index})` }, layer));
+            });
+
+            document.body.appendChild(svg);
+            crash = { svg, clips, blur, circlePhase, circleLayers, patternPhase, patternLayers, seedTween: makingTween(MAKING_SHAPES.seed), size: "" };
+        }
+
+        function boxCenter(node) {
+            const box = node.getBoundingClientRect();
+            return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2, r: box.width / 2 };
+        }
+        function stickyShift(node) {
+            return node.getBoundingClientRect().top - (parseFloat(getComputedStyle(node).top) || 0);
+        }
+        function splitAt(top, bottom, y) {
+            const width = window.innerWidth + 200;
+            const reach = window.innerHeight * 8;
+            top.setAttribute("width", width);
+            top.setAttribute("y", -reach);
+            top.setAttribute("height", Math.max(0, y + reach));
+            bottom.setAttribute("width", width);
+            bottom.setAttribute("y", y);
+            bottom.setAttribute("height", reach);
+        }
+
+        function drawCrashCircle(progress, from, to, edge) {
+            const ease = makingEase(progress);
+            const x = mix(from.x, to.x, ease);
+            const y = mix(from.y, to.y, ease);
+            const r = mix(from.r, to.r, ease);
+            const gapScale = r / CENTER.r;
+            const unit = r / MAKING_RING;
+            const stroke = mix(2 * from.r / CENTER.r, 3 * to.r / MAKING_RING, ease);
+            const fade = 1 - makingEase(progress / 0.45);
+            const bloom = makingEase((progress - 0.3) / 0.6);
+            const seedShape = crash.seedTween(bloom);
+            const settle = makingEase(Math.max(0, (bloom - 0.4) / 0.6));
+            splitAt(crash.clips.circleTop, crash.clips.circleBottom, edge);
+            crash.blur.setAttribute("stdDeviation", (4 * unit * (1 - settle)).toFixed(2));
+            crash.circleLayers.forEach((layer) => {
+                layer.ring.setAttribute("cx", x.toFixed(2));
+                layer.ring.setAttribute("cy", y.toFixed(2));
+                layer.ring.setAttribute("r", r.toFixed(2));
+                layer.ring.setAttribute("stroke-width", stroke.toFixed(2));
+                if (layer.spec.dashed) {
+                    const dash = (3 * gapScale).toFixed(2);
+                    layer.ring.setAttribute("stroke-dasharray", `${dash} ${dash}`);
+                }
+                if (!layer.label.firstChild && gapScene) {
+                    const copy = gapScene.center.cloneNode(true);
+                    copy.removeAttribute("class");
+                    layer.label.appendChild(copy);
+                }
+                layer.label.setAttribute("opacity", fade.toFixed(3));
+                layer.label.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${gapScale.toFixed(4)}) translate(${-CENTER.cx} ${-CENTER.cy})`);
+                layer.seeds[0].parentNode.setAttribute("filter", settle > 0.98 ? "none" : "url(#crash-goo)");
+                layer.seeds.forEach((path, index) => {
+                    const [sx, sy] = MAKING_SEEDS[index];
+                    path.setAttribute("d", seedShape);
+                    path.setAttribute("opacity", bloom > 0.01 ? "1" : "0");
+                    path.setAttribute("transform", `translate(${(x + sx * unit * bloom).toFixed(2)} ${(y + sy * unit * bloom).toFixed(2)}) scale(${unit.toFixed(4)})`);
+                });
+            });
+        }
+
+        function drawCrashPatterns(progress, froms, targets, edge) {
+            splitAt(crash.clips.patternTop, crash.clips.patternBottom, edge);
+            froms.forEach((from, index) => {
+                const to = targets[index];
+                const ease = makingEase((progress - index * 0.08) / 0.84);
+                const x = mix(from.x, to.x, ease);
+                const y = mix(from.y, to.y, ease);
+                const half = mix(from.r, to.r, ease);
+                const d = `M ${x.toFixed(2)} ${(y - half).toFixed(2)} L ${(x + half).toFixed(2)} ${y.toFixed(2)} L ${x.toFixed(2)} ${(y + half).toFixed(2)} L ${(x - half).toFixed(2)} ${y.toFixed(2)} Z`;
+                crash.patternLayers.forEach((layer) => layer[index].setAttribute("d", d));
+            });
+        }
+
+        function syncCrash() {
+            if (!crash || !makingScene) return;
+            const size = `${window.innerWidth}x${window.innerHeight}`;
+            if (size !== crash.size) {
+                crash.size = size;
+                crash.svg.setAttribute("viewBox", `0 0 ${window.innerWidth} ${window.innerHeight}`);
+            }
+            const gapSticky = document.querySelector(".gap-side-sticky");
+            const makingSticky = document.querySelector(".making-side-sticky");
+            const making = document.getElementById("visible").getBoundingClientRect();
+            const makingShift = stickyShift(makingSticky);
+
+            let circleOn = false;
+            makingScene.svg.classList.toggle("is-awaiting", makingShift > 0.5);
+            if (gapScene && gapSticky) {
+                const gone = -stickyShift(gapSticky);
+                gapScene.svg.classList.toggle("is-crashing", gone > 0.5);
+                if (gone > 0.5 && makingShift > 0.5) {
+                    circleOn = true;
+                    const from = boxCenter(gapScene.still);
+                    from.y += gone;
+                    const to = boxCenter(makingScene.ring);
+                    to.y -= makingShift;
+                    drawCrashCircle(gone / (gone + makingShift), from, to, making.top);
+                }
+            }
+            crash.circlePhase.classList.toggle("is-on", circleOn);
+
+            const system = document.getElementById("system");
+            const targets = [...system.querySelectorAll(".system-diamond")].map(boxCenter);
+            const left = -makingShift;
+            const rest = targets.reduce((sum, spot) => sum + spot.y, 0) / targets.length - window.innerHeight * 0.46;
+            makingScene.svg.classList.toggle("is-departed", left > 0.5);
+            system.classList.toggle("is-awaiting", rest > 0.5);
+            let land = 1;
+            let patternsOn = false;
+            if (rest > 0.5) {
+                land = 0;
+                if (left > 0.5) {
+                    const progress = left / (left + rest);
+                    land = makingEase((progress - 0.7) / 0.3);
+                    patternsOn = true;
+                    const froms = makingScene.patterns.map((node) => {
+                        const spot = boxCenter(node);
+                        spot.y += left;
+                        return spot;
+                    });
+                    drawCrashPatterns(progress, froms, targets, making.bottom);
+                }
+            }
+            system.style.setProperty("--system-land", land.toFixed(3));
+            crash.patternPhase.classList.toggle("is-on", patternsOn);
+        }
+
+        function placeSectionTitles() {
+            document.querySelectorAll(".gap-kicker, .making-head, .system-kicker").forEach((title) => {
+                const section = title.closest("section");
+                if (!section) return;
+                const stick = parseFloat(getComputedStyle(title).getPropertyValue("--kicker-top")) || 0;
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= stick && rect.bottom < window.innerHeight) {
+                    title.style.top = `${stick - (window.innerHeight - rect.bottom)}px`;
+                } else {
+                    title.style.top = "";
+                }
+            });
         }
         let makingFrame = 0;
         function queueMaking() {
@@ -1975,6 +1967,8 @@
             makingFrame = requestAnimationFrame(() => {
                 makingFrame = 0;
                 syncMaking();
+                syncCrash();
+                placeSectionTitles();
             });
         }
         window.addEventListener("scroll", queueMaking, { passive: true });
@@ -1986,19 +1980,23 @@
         function resizeMakers() {
             gapScroller.resize();
             syncMaking();
+            syncCrash();
+            placeSectionTitles();
         }
         window.addEventListener("pageshow", resizeMakers);
         window.addEventListener("resize", resizeMakers);
         requestAnimationFrame(resizeMakers);
 
-        Promise.all([
-            import("https://cdn.jsdelivr.net/npm/d3-hierarchy@3.1.2/+esm"),
-            import("https://cdn.jsdelivr.net/npm/flubber@0.4.2/+esm").catch(() => null)
-        ]).then(([hierarchy, flubber]) => {
-            const morphLib = flubber && (flubber.interpolate ? flubber : flubber.default);
-            renderMaking = buildMakingScene(hierarchy, null, morphLib);
-            syncMaking();
-        }).catch(() => {});
+        import("https://cdn.jsdelivr.net/npm/flubber@0.4.2/+esm")
+            .then((flubber) => (flubber.interpolate ? flubber : flubber.default))
+            .catch(() => null)
+            .then((morph) => {
+                makingMorph = morph;
+                makingScene = buildMakingScene();
+                if (!reduceMotion) buildCrash();
+                syncMaking();
+                syncCrash();
+            });
     </script>
 </body>
 </html>
