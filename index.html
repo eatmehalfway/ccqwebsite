@@ -514,11 +514,10 @@
 
         .crash {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
             z-index: 5;
             display: block;
-            width: 100%;
-            height: 100%;
             overflow: visible;
             pointer-events: none;
         }
@@ -705,6 +704,15 @@
             .making-steps, .making-side { grid-area: 1 / 1; }
             .making-head { --kicker-top: 96px; width: 100%; }
             .making-side-sticky { top: 50vh; top: 50svh; height: 50vh; height: 50svh; align-items: flex-end; justify-content: center; padding-bottom: 4vh; padding-bottom: 4svh; }
+            .making-side-sticky::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: 100%;
+                height: var(--cover-extra, 0px);
+                background: var(--blue);
+            }
             .making-step { align-items: flex-start; justify-content: center; padding: 28px var(--page) 54vh; padding-bottom: 54svh; }
             .making-step p {
                 width: min(12em, 100%);
@@ -720,6 +728,7 @@
         }
 
         @media (max-width: 640px) {
+            .making-step p { font-size: clamp(24px, 6vw, 26px); }
             .system { --diamond: 56px; }
             .system-row { grid-template-columns: 1fr; gap: 36px; text-align: left; }
             .system-item {
@@ -1821,7 +1830,7 @@
             });
 
             document.body.appendChild(svg);
-            crash = { svg, clips, blur, circlePhase, circleLayers, patternPhase, patternLayers, seedTween: makingTween(MAKING_SHAPES.seed), size: "" };
+            crash = { svg, clips, blur, circlePhase, circleLayers, patternPhase, patternLayers, seedTween: makingTween(MAKING_SHAPES.seed), frame: "" };
         }
 
         function boxCenter(node) {
@@ -1831,7 +1840,7 @@
         const stickyTops = new Map();
         function stickyShift(node) {
             if (!stickyTops.has(node)) stickyTops.set(node, parseFloat(getComputedStyle(node).top) || 0);
-            return node.getBoundingClientRect().top - stickyTops.get(node);
+            return node.getBoundingClientRect().top + viewportBox().offsetTop - stickyTops.get(node);
         }
         function splitAt(top, bottom, y) {
             const width = window.innerWidth + 200;
@@ -1899,10 +1908,20 @@
 
         function viewportBox() {
             const viewport = window.visualViewport;
-            return {
-                width: viewport ? viewport.width : window.innerWidth,
-                height: viewport ? viewport.height : window.innerHeight
-            };
+            return viewport
+                ? { width: viewport.width, height: viewport.height, offsetTop: viewport.offsetTop, offsetLeft: viewport.offsetLeft }
+                : { width: window.innerWidth, height: window.innerHeight, offsetTop: 0, offsetLeft: 0 };
+        }
+        let stableSvh = 0;
+        function smallViewportHeight() {
+            if (!stableSvh) {
+                const probe = document.createElement("div");
+                probe.style.cssText = "position:absolute;height:100svh;width:0;visibility:hidden;pointer-events:none";
+                document.body.appendChild(probe);
+                stableSvh = probe.offsetHeight || window.innerHeight;
+                probe.remove();
+            }
+            return stableSvh;
         }
         function holdClass(element, name, value) {
             const on = element.classList.contains(name);
@@ -1913,10 +1932,14 @@
         function syncCrash() {
             if (!crash || !makingScene) return;
             const view = viewportBox();
-            const size = `${Math.round(view.width)}x${Math.round(view.height)}`;
-            if (size !== crash.size) {
-                crash.size = size;
-                crash.svg.setAttribute("viewBox", `0 0 ${view.width} ${view.height}`);
+            const frame = `${Math.round(view.offsetLeft)},${Math.round(view.offsetTop)},${Math.round(view.width)},${Math.round(view.height)}`;
+            if (frame !== crash.frame) {
+                crash.frame = frame;
+                crash.svg.style.left = `${Math.round(view.offsetLeft)}px`;
+                crash.svg.style.top = `${Math.round(view.offsetTop)}px`;
+                crash.svg.style.width = `${Math.round(view.width)}px`;
+                crash.svg.style.height = `${Math.round(view.height)}px`;
+                crash.svg.setAttribute("viewBox", `0 0 ${Math.round(view.width)} ${Math.round(view.height)}`);
             }
             const gapSticky = document.querySelector(".gap-side-sticky");
             const makingSticky = document.querySelector(".making-side-sticky");
@@ -1943,7 +1966,8 @@
             const system = document.getElementById("system");
             const targets = [...system.querySelectorAll(".system-diamond")].map(boxCenter);
             const left = -makingShift;
-            const rest = targets.reduce((sum, spot) => sum + spot.y, 0) / targets.length - view.height * 0.46;
+            const landing = smallViewportHeight() * 0.46 - view.offsetTop;
+            const rest = targets.reduce((sum, spot) => sum + spot.y, 0) / targets.length - landing;
             const departed = holdClass(makingScene.svg, "is-departed", left);
             const approaching = holdClass(system, "is-awaiting", rest);
             let land = 1;
@@ -1972,7 +1996,8 @@
 
         const titleSticks = new Map();
         function placeSectionTitles() {
-            const height = viewportBox().height;
+            const view = viewportBox();
+            const height = smallViewportHeight();
             document.querySelectorAll(".gap-kicker, .making-head, .system-kicker").forEach((title) => {
                 const section = title.closest("section");
                 if (!section) return;
@@ -1981,27 +2006,59 @@
                 }
                 const stick = titleSticks.get(title);
                 const rect = section.getBoundingClientRect();
-                const next = rect.top <= stick && rect.bottom < height
-                    ? `${Math.round(stick - (height - rect.bottom))}px`
+                const top = rect.top + view.offsetTop;
+                const bottom = rect.bottom + view.offsetTop;
+                const next = top <= stick && bottom < height
+                    ? `${Math.round(stick - (height - bottom))}px`
                     : "";
                 if (title.style.top !== next) title.style.top = next;
             });
         }
+        function extendMakingCover() {
+            const sticky = document.querySelector(".making-side-sticky");
+            const section = document.getElementById("visible");
+            if (!sticky || !section) return;
+            let extra = 0;
+            if (window.innerWidth <= 1050) {
+                const bottom = sticky.getBoundingClientRect().bottom;
+                const limit = Math.min(viewportBox().height, section.getBoundingClientRect().bottom);
+                extra = Math.max(0, Math.round(limit - bottom));
+            }
+            const next = `${extra}px`;
+            if (sticky.style.getPropertyValue("--cover-extra") !== next) sticky.style.setProperty("--cover-extra", next);
+        }
+        function onViewportFrame() {
+            syncCrash();
+            extendMakingCover();
+            placeSectionTitles();
+        }
         function onScrollFrame() {
             syncMaking();
             if (!reduceMotion) stepMaking(performance.now());
-            syncCrash();
-            placeSectionTitles();
+            onViewportFrame();
         }
         window.addEventListener("scroll", onScrollFrame, { passive: true });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", onViewportFrame, { passive: true });
+            window.visualViewport.addEventListener("scroll", onViewportFrame, { passive: true });
+        }
 
+        let layoutWidth = window.innerWidth;
         function resizeMakers() {
+            const width = window.innerWidth;
+            const previous = stableSvh;
+            stableSvh = 0;
+            const next = smallViewportHeight();
+            if (width === layoutWidth && previous && next === previous && stickyTops.size) {
+                onViewportFrame();
+                return;
+            }
+            layoutWidth = width;
             stickyTops.clear();
             titleSticks.clear();
             gapScroller.resize();
             syncMaking();
-            syncCrash();
-            placeSectionTitles();
+            onViewportFrame();
         }
         window.addEventListener("pageshow", resizeMakers);
         window.addEventListener("resize", resizeMakers);
@@ -2015,7 +2072,7 @@
                 makingScene = buildMakingScene();
                 if (!reduceMotion) buildCrash();
                 syncMaking();
-                syncCrash();
+                onViewportFrame();
             });
     </script>
 </body>
